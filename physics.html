@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Космическая экспедиция: Магнитные явления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: radial-gradient(circle at 10% 30%, #03071e, #000000);
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            border-radius: 56px;
+            padding: 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 215, 0, 0.2);
+        }
+        .screen {
+            transition: 0.3s ease;
+        }
+        .hidden {
+            display: none;
+        }
+        h1, h2, h3, p, li, .instruction-step p, .roskosmos-badge {
+            color: #ffffff !important;
+        }
+        .cosmic-title {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #fff8e7, #ffd966, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            text-shadow: 0 0 10px rgba(255,200,0,0.5);
+        }
+        .roskosmos-badge {
+            background: #0b2b44;
+            padding: 10px 20px;
+            border-radius: 60px;
+            display: inline-block;
+            font-weight: bold;
+            color: #ffde9c !important;
+            border: 1px solid #ffcd7e;
+        }
+        .btn {
+            background: #1f3a4b;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin: 8px;
+        }
+        .btn-primary {
+            background: #f39c12;
+            color: #1e2a3a;
+            box-shadow: 0 0 10px #f39c12;
+        }
+        .btn-primary:hover { background: #e67e22; transform: scale(1.02); }
+        .btn-secondary { background: #2c5a6e; }
+        .btn-secondary:hover { background: #1f7a8c; }
+        .planets-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 28px;
+            margin: 35px 0 20px;
+        }
+        .planet-card {
+            background: rgba(10, 20, 35, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 20px 12px 16px;
+            width: 170px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ffcd7e70;
+        }
+        .planet-card:hover {
+            transform: translateY(-8px);
+            background: #1d3557cc;
+            border-color: #ffb347;
+        }
+        .planet-emoji { font-size: 4rem; filter: drop-shadow(0 0 6px gold); }
+        .planet-name { font-size: 1.5rem; font-weight: bold; color: #ffdd99 !important; margin: 8px 0 4px; }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.94);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #0f212e;
+            max-width: 850px;
+            width: 90%;
+            border-radius: 48px;
+            padding: 24px;
+            color: #f0f3f8;
+            border: 2px solid #f1c232;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .task-item {
+            background: #071a24;
+            margin: 20px 0;
+            padding: 18px;
+            border-radius: 28px;
+        }
+        .task-image {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .task-image img {
+            max-width: 100%;
+            border-radius: 16px;
+            background: white;
+            padding: 10px;
+        }
+        .answer-input {
+            margin-top: 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .answer-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 60px;
+            border: none;
+            font-size: 1rem;
+            background: #1d3e4e;
+            color: white;
+        }
+        .answer-input input::placeholder {
+            color: #aaccee;
+        }
+        .check-btn {
+            background: #2e7d64;
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .task-status {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #ffbb77;
+        }
+        .letter-reveal {
+            background: #f39c12;
+            color: #1e2a3a;
+            padding: 15px;
+            text-align: center;
+            border-radius: 48px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .instruction-step {
+            background: #03111bc9;
+            border-radius: 32px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 6px solid #ffb347;
+        }
+        footer {
+            text-align: center;
+            color: #bbccdd !important;
+            margin-top: 25px;
+        }
+        /* Таймер и счётчик ошибок */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 60px;
+            padding: 10px 25px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .timer-box, .errors-box {
+            background: #0b2b44;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffde9c;
+        }
+        .timer-box span, .errors-box span {
+            color: white;
+        }
+        .final-word {
+            font-size: 3rem;
+            letter-spacing: 10px;
+            background: linear-gradient(135deg, gold, orange);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <!-- ЭКРАН 1: ПРИВЕТСТВИЕ -->
+    <div id="screenWelcome" class="screen">
+        <div style="text-align: center; padding: 20px;">
+            <div class="roskosmos-badge">🚀 ЗАДАНИЕ ОТ РОСКОСМОСА</div>
+            <h1 class="cosmic-title" style="margin: 30px 0 20px;">⭐ КОСМИЧЕСКИЙ ВЫЗОВ ⭐</h1>
+            <div style="background: #010b14aa; border-radius: 48px; padding: 25px;">
+                <p style="font-size: 1.3rem;">«Уважаемые курсанты! Центр управления получил запрос. Нужно узнать ответ на главный вопрос Вселенной, выполните задания на шести планетах.»</p>
+                <div style="background: #f39c1222; border-radius: 32px; padding: 15px; margin: 20px 0;">
+                    <p style="font-weight: bold; font-size: 1.2rem;">❓ Вопрос Роскосмоса:</p>
+                    <p style="font-size: 1.6rem; font-weight: bold; color:#ffde9c;">«Как называется самый яркий и мощный источник энергии во Вселенной, превосходящий целые галактики?»</p>
+                </div>
+                <p>✨ Решите все задания правильно — получите буквы и соберите слово ✨</p>
+            </div>
+            <button class="btn btn-primary" id="startGameBtn">🚀 НАЧАТЬ ЭКСПЕДИЦИЮ →</button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ИНСТРУКЦИЯ -->
+    <div id="screenInstruction" class="screen hidden">
+        <div style="padding: 15px;">
+            <h2 class="cosmic-title" style="text-align: center;">📡 ИНСТРУКЦИЯ ДЛЯ ЭКИПАЖЕЙ</h2>
+            <div class="instruction-step"><h3>👩‍🚀 1. РАСПРЕДЕЛЕНИЕ НА КОМАНДЫ</h3><p>У каждого на парте карточка-планета (Марс, Венера, Юпитер, Сатурн, Уран, Нептун). Объединитесь в 6 команд по одинаковым планетам.</p></div>
+            <div class="instruction-step"><h3>🛸 2. РЕМОНТ РАКЕТ</h3><p>Начальник операции выдаст <strong>вам ракеты</strong>, но они со сломанными деталями. Напишите формулы — получите новые детали для полёта.</p></div>
+            <div class="instruction-step"><h3>🌍 3. ПОЛЁТ НА ПЛАНЕТЫ</h3><p>На карте нажмите на свою планету, решите 4 задания на тему "Магнитные явления". Введите ответы — только тогда вы получите букву для ответа на вопрос от Роскосмоса!</p></div>
+            <div style="text-align: center; margin: 30px 0;">
+                <button class="btn btn-secondary" id="backToWelcomeBtn">◀ Назад</button>
+                <button class="btn btn-primary" id="toSpaceMapBtn">🌌 К КАРТЕ ПЛАНЕТ →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 3: КАРТА КОСМОСА -->
+    <div id="screenSpaceMap" class="screen hidden">
+        <div class="stats-bar">
+            <div class="timer-box">⏱️ ОСТАЛОСЬ: <span id="timerDisplay">25:00</span></div>
+            <div class="errors-box">❌ ОШИБОК: <span id="errorsCount">0</span></div>
+        </div>
+        <div style="text-align: center;"><h2 class="cosmic-title">🪐 КАРТА ЗВЁЗДНОГО СЕКТОРА</h2><p style="color:#ffd966;">Нажмите на планету вашей команды</p></div>
+        <div class="planets-grid" id="planetsGrid"></div>
+        <div style="display: flex; justify-content: center; gap: 20px;">
+            <button class="btn btn-secondary" id="backToInstrBtn">📖 Инструкция</button>
+            <button class="btn btn-secondary" id="resetAndRestartBtn">🔄 Сброс прогресса</button>
+        </div>
+        <footer>Решите задания → получите букву → соберите слово!</footer>
+    </div>
+
+    <!-- ЭКРАН 4: ФИНАЛ (ПОЗДРАВЛЕНИЕ) -->
+    <div id="screenFinal" class="screen hidden">
+        <div style="text-align: center; padding: 30px;">
+            <div class="roskosmos-badge" style="margin-bottom: 20px;">🚀 МИССИЯ ВЫПОЛНЕНА!</div>
+            <h1 class="cosmic-title">🎉 ПОЗДРАВЛЯЕМ, ЭКИПАЖ! 🎉</h1>
+            <div style="background: #010b14aa; border-radius: 48px; padding: 30px; margin: 25px 0;">
+                <p style="font-size: 1.5rem; margin-bottom: 20px;">Вы успешно прошли все испытания и собрали зашифрованное слово:</p>
+                <div class="final-word" id="finalWordDisplay">КВАЗАР</div>
+                <p style="font-size: 1.3rem; margin: 20px 0;">✨ <strong>КВАЗАР</strong> — это самый яркий и мощный источник энергии во Вселенной! ✨</p>
+                <p style="font-size: 1.1rem;">Роскосмос благодарит вас за отличную работу! Вы настоящие герои космоса! 🪐</p>
+                <div style="margin-top: 30px;">
+                    <button class="btn btn-primary" id="playAgainBtn">🚀 СЫГРАТЬ СНОВА</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // ========== ДАННЫЕ ПЛАНЕТ (ваши картинки) ==========
+        const planetsData = [
+            { name: "МАРС", emoji: "🔴", letter: "К",
+              taskImages: ["magnit1.1.png", "magnit1.2.png", "magnit1.3.png", "magnit1.4.png"],
+              answers: ["южный, южный", "уменьшается", "3", "0.5"] },
+            { name: "ВЕНЕРА", emoji: "🟡", letter: "В",
+              taskImages: ["magnit2.1.png", "magnit1.2.png", "magnit1.3.png", "magnit1.4.png"],
+              answers: ["вправо", "уменьшается", "3", "0.5"] },
+            { name: "ЮПИТЕР", emoji: "🟠", letter: "А",
+              taskImages: ["magnit3.1.png", "magnit2.2.png", "magnit2.3.png", "magnit1.4.png"],
+              answers: ["вверх", "повернется на 180 градусов", "4", "0.5"] },
+            { name: "САТУРН", emoji: "🪐", letter: "З",
+              taskImages: ["magnit4.1.png", "magnit2.2.png", "magnit3.3.png", "magnit1.4.png"],
+              answers: ["стрелка повернется на 180", "повернется на 180 градусов", "3", "0.5"] },
+            { name: "УРАН", emoji: "💧", letter: "А",
+              taskImages: ["magnit5.1.png", "magnit3.2.png", "magnit2.3.png", "magnit1.4.png"],
+              answers: ["южный, южный", "2", "4", "0.5"] },
+            { name: "НЕПТУН", emoji: "🌊", letter: "Р",
+              taskImages: ["magnit6.1.png", "magnit3.2.png", "magnit3.3.png", "magnit1.4.png"],
+              answers: ["влево", "2", "3", "0.5"] }
+        ];
+
+
+        let earnedLetters = {};
+        let totalErrors = 0;
+        let timerInterval = null;
+        let timeSeconds = 25 * 60; // 25 минут в секундах
+        let gameActive = false;
+
+        // Элементы экранов
+        const screenWelcome = document.getElementById('screenWelcome');
+        const screenInstruction = document.getElementById('screenInstruction');
+        const screenSpaceMap = document.getElementById('screenSpaceMap');
+        const screenFinal = document.getElementById('screenFinal');
+        
+        // Элементы статистики
+        const timerDisplay = document.getElementById('timerDisplay');
+        const errorsCountSpan = document.getElementById('errorsCount');
+        
+        // Функция обновления таймера
+        function updateTimerDisplay() {
+            if (!timerDisplay) return;
+            const minutes = Math.floor(timeSeconds / 60);
+            const seconds = timeSeconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            gameActive = true;
+            timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                if (timeSeconds > 0) {
+                    timeSeconds--;
+                    updateTimerDisplay();
+                }
+                if (timeSeconds === 0) {
+                    // Время вышло
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    alert("⏰ Время вышло! Миссия не выполнена. Начните заново.");
+                    fullReset();
+                }
+            }, 1000);
+        }
+        
+        function stopTimer() {
+            gameActive = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+        
+        function updateErrorsDisplay() {
+            if (errorsCountSpan) errorsCountSpan.textContent = totalErrors;
+        }
+        
+        function addError() {
+            totalErrors++;
+            updateErrorsDisplay();
+        }
+        
+        // Проверка завершения миссии (все 6 букв собраны)
+        function checkMissionComplete() {
+            const allLetters = ["К", "В", "А", "З", "А", "Р"];
+            const collected = planetsData.every(planet => earnedLetters[planet.name] === planet.letter);
+            if (collected && gameActive) {
+                // Миссия выполнена!
+                stopTimer();
+                gameActive = false;
+                showFinalScreen();
+            }
+        }
+        
+        // Финальный экран
+        function showFinalScreen() {
+            screenWelcome.classList.add('hidden');
+            screenInstruction.classList.add('hidden');
+            screenSpaceMap.classList.add('hidden');
+            screenFinal.classList.remove('hidden');
+        }
+        
+        // Полный сброс игры
+        function fullReset() {
+            stopTimer();
+            earnedLetters = {};
+            totalErrors = 0;
+            timeSeconds = 25 * 60;
+            updateTimerDisplay();
+            updateErrorsDisplay();
+            gameActive = false;
+            showWelcome();
+        }
+        
+        // Функции переключения экранов
+        function showWelcome() {
+            screenWelcome.classList.remove('hidden');
+            screenInstruction.classList.add('hidden');
+            screenSpaceMap.classList.add('hidden');
+            screenFinal.classList.add('hidden');
+        }
+
+        function showInstruction() {
+            screenWelcome.classList.add('hidden');
+            screenInstruction.classList.remove('hidden');
+            screenSpaceMap.classList.add('hidden');
+            screenFinal.classList.add('hidden');
+        }
+
+        function showSpaceMap() {
+            screenWelcome.classList.add('hidden');
+            screenInstruction.classList.add('hidden');
+            screenSpaceMap.classList.remove('hidden');
+            screenFinal.classList.add('hidden');
+            if (!gameActive && timeSeconds === 25*60) {
+                startTimer();
+            } else if (!gameActive && timeSeconds > 0) {
+                startTimer();
+            }
+            renderPlanets();
+        }
+        
+        // Отрисовка планет
+        function renderPlanets() {
+            const grid = document.getElementById('planetsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            planetsData.forEach(planet => {
+                const card = document.createElement('div');
+                card.className = 'planet-card';
+                const completed = earnedLetters[planet.name] === planet.letter;
+                card.innerHTML = `
+                    <div class="planet-emoji">${planet.emoji}</div>
+                    <div class="planet-name">${planet.name}</div>
+                    <div style="font-size:0.8rem; margin-top:8px;">${completed ? '✅ Буква получена!' : '❓ Задания ждут'}</div>
+                `;
+                card.addEventListener('click', () => openPlanetModal(planet.name));
+                grid.appendChild(card);
+            });
+        }
+
+        // Открытие заданий планеты
+        function openPlanetModal(planetName) {
+            const planet = planetsData.find(p => p.name === planetName);
+            if (!planet) return;
+            if (earnedLetters[planet.name] === planet.letter) {
+                alert(`🚀 Команда ${planet.name} уже получила букву "${planet.letter}"!`);
+                return;
+            }
+
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            let taskSolved = [false, false, false, false];
+            
+            function buildAndShow() {
+                const allSolved = taskSolved[0] && taskSolved[1] && taskSolved[2] && taskSolved[3];
+                const letterBlock = allSolved 
+                    ? `<div class="letter-reveal">🏆 ПОЗДРАВЛЯЕМ! Буква: <span style="font-size:2rem;">${planet.letter}</span> 🏆</div>` 
+                    : '<div class="task-status">⭐ Решите все 4 задания, чтобы получить букву!</div>';
+                
+                let tasksHtml = '';
+                for (let i = 0; i < 4; i++) {
+                    const imgPath = planet.taskImages[i];
+                    const isSolved = taskSolved[i];
+                    tasksHtml += `
+                        <div class="task-item">
+                            <div class="task-image"><img src="${imgPath}" alt="Задание ${i+1}" style="max-width:100%;" onerror="this.parentElement.innerHTML='📝 Задание ${i+1} (вставьте картинку)'"></div>
+                            <div class="answer-input">
+                                <input type="text" id="ans_${i}" placeholder="Введите ответ..." ${isSolved ? 'disabled' : ''}>
+                                <button class="check-btn" data-task="${i}" ${isSolved ? 'disabled' : ''}>Проверить</button>
+                            </div>
+                            <div class="task-status" id="stat_${i}">${isSolved ? '✅ Верно!' : '⏳ Ожидает решения'}</div>
+                        </div>
+                    `;
+                }
+                modalDiv.innerHTML = `
+                    <div class="modal-content">
+                        <h3>🪐 ПЛАНЕТА ${planet.name} ${planet.emoji}</h3>
+                        ${tasksHtml}
+                        ${letterBlock}
+                        <button class="btn" id="closeModalBtn" style="background:#b34e3a; width:100%; margin-top:15px;">🔭 Закрыть</button>
+                    </div>
+                `;
+                
+                for (let i = 0; i < 4; i++) {
+    const btn = modalDiv.querySelector(`.check-btn[data-task="${i}"]`);
+    const input = modalDiv.querySelector(`#ans_${i}`);
+    
+    if (btn && input && !taskSolved[i]) {
+        // Создаем замыкание с правильным значением i
+        btn.addEventListener('click', (function(taskIndex) {
+            return function() {
+                const currentInput = modalDiv.querySelector(`#ans_${taskIndex}`);
+                let userAns = currentInput.value.trim().toLowerCase().replace(/\s/g, '');
+                let correct = planet.answers[taskIndex].toLowerCase().replace(/\s/g, '');
+                
+                if (userAns === correct || userAns.replace(/\(/g,'').replace(/\)/g,'') === correct.replace(/\(/g,'').replace(/\)/g,'')) {
+                    taskSolved[taskIndex] = true;
+                    const statusDiv = modalDiv.querySelector(`#stat_${taskIndex}`);
+                    statusDiv.innerHTML = '✅ Верно!';
+                    statusDiv.style.color = '#a3e4a3';
+                    currentInput.disabled = true;
+                    btn.disabled = true;
+                    
+                    if (taskSolved[0] && taskSolved[1] && taskSolved[2] && taskSolved[3]) {
+                        earnedLetters[planet.name] = planet.letter;
+                        renderPlanets();
+                        const oldBlock = modalDiv.querySelector('.letter-reveal');
+                        if (oldBlock) oldBlock.outerHTML = `<div class="letter-reveal">🏆 ПОЗДРАВЛЯЕМ! Буква: <span style="font-size:2rem;">${planet.letter}</span> 🏆</div>`;
+                        checkMissionComplete();
+                    }
+                } else {
+                    addError();
+                    const statusDiv = modalDiv.querySelector(`#stat_${taskIndex}`);
+                    statusDiv.innerHTML = '❌ Неверно, попробуйте ещё раз';
+                    statusDiv.style.color = '#ffaa88';
+                }
+            };
+        })(i));
+    }
+}
+                const closeBtn = modalDiv.querySelector('#closeModalBtn');
+                if (closeBtn) closeBtn.addEventListener('click', () => modalDiv.remove());
+            }
+            buildAndShow();
+            document.body.appendChild(modalDiv);
+        }
+
+        // Привязка кнопок
+        const startBtn = document.getElementById('startGameBtn');
+        const backWelcomeBtn = document.getElementById('backToWelcomeBtn');
+        const toMapBtn = document.getElementById('toSpaceMapBtn');
+        const backInstrBtn = document.getElementById('backToInstrBtn');
+        const resetBtn = document.getElementById('resetAndRestartBtn');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        if (startBtn) startBtn.onclick = showInstruction;
+        if (backWelcomeBtn) backWelcomeBtn.onclick = showWelcome;
+        if (toMapBtn) toMapBtn.onclick = showSpaceMap;
+        if (backInstrBtn) backInstrBtn.onclick = showInstruction;
+        if (resetBtn) {
+            resetBtn.onclick = fullReset;
+        }
+        if (playAgainBtn) {
+            playAgainBtn.onclick = fullReset;
+        }
+
+        // Стартовый экран
+        showWelcome();
+        
+    });
+</script>
+</body>
+</html>
